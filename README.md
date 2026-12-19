@@ -1,24 +1,28 @@
-# Deppy
-[![Coverage](https://img.shields.io/badge/Coverage-100%25-brightgreen)]() [![Code Quality](https://img.shields.io/badge/Code%20Quality-A%2B-blue)]()
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ArneDePeuter/deppy/master/docs/logo-dark.svg">
+    <img src="https://raw.githubusercontent.com/ArneDePeuter/deppy/master/docs/logo.svg" alt="Deppy" height="110">
+  </picture>
+</h1>
 
-🚀 **Deppy** is a cutting-edge **dependency executor for Python** that empowers developers to design, build, and execute **DAGs (Directed Acyclic Graphs)** efficiently, effectively, and effortlessly.
+Describe a pipeline as a graph of dependencies, and Deppy runs whatever can run at the same time in parallel.
 
-Deppy is a versatile tool for designing complex workflows, including:
- - 📊 ETL Pipelines: Seamlessly extract, transform, and load data across systems.
+Each step is a plain Python function, and each edge says which result goes into which argument. A step can depend on any number of earlier steps.
 
-### 🌟 Features:
-- 🛠️ **Graph Building**: Create complex workflows with minimal effort.
-- ⚡ **Optimized Execution**: Executes dependencies in the optimal order, leveraging threads and concurrency for maximum performance.
-- 🖼️ **Graph Visualization**: Gain insights into your workflows with intuitive visual representations of your DAGs.
-- 🔄 **Flexible Workflow Design**: Seamlessly supports synchronous, asynchronous, and hybrid workflows.
-- 🎯 **Advanced Utilities**: Packed with tools to streamline and supercharge your development experience.
-- 🛡️ **Reliable**: Comprehensive test coverage ensures stability and reliability.
+## Features
 
-### 📦 Installation
+- Runs steps that don't depend on each other at the same time
+- Works with normal and async functions, and can move slow functions to a thread
+- Loops: run a step once for every item in a list
+- Draws the graph, which helps when debugging
+- Blueprints: define a pipeline as a class, with its settings and secrets
+- A helper that turns a blueprint into a dlt source
+
+## Installation
 
 Deppy has support for python 3.11 and above.
 
-To install Deppy, simply run:
+To install Deppy, run:
 
 ```bash
 pip install dep-python
@@ -34,10 +38,9 @@ Supported helpers with external dependencies are:
 - asyncclient
 - dlt
 
+## Quick start
 
-### 🚀 Quick Start
-
-A quick and easy example to get you started with Deppy:
+A small example:
 
 ```python
 from deppy import Deppy
@@ -58,15 +61,6 @@ result = deppy.execute()
 print(result.query(say_hello_node))  # ['Hello world!', 'Hello everyone!', 'Hello deppy!']
 ```
 
-### 📖 Documentation
-For detailed usage and advanced features, dive into our [comprehensive documentation](https://github.com/ArneDePeuter/deppy/tree/master/docs).
+## Documentation
 
----
-
-📂 Examples
-
-The [Examples](https://github.com/ArneDePeuter/deppy/tree/master/examples) folder contains practical demonstrations to help you get started quickly. Each example showcases how to use Deppy effectively in real-world scenarios. 🛠️
-
----
-
-⚡ Transform your workflow management with **Deppy** today!
+See the [documentation](https://github.com/ArneDePeuter/deppy/tree/master/docs) for everything Deppy can do, and the [examples](https://github.com/ArneDePeuter/deppy/tree/master/examples) for complete scripts.

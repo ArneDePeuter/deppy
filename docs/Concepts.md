@@ -31,7 +31,7 @@ def increment(val):
 deppy = Deppy()
 
 l1_node = deppy.add_const([1, 2, 3], name="l1")
-l2_node = deppy.add_node([2, 3, 4], name="l2")
+l2_node = deppy.add_const([2, 3, 4], name="l2")
 multiply_node = deppy.add_node(multiply)
 increment_node = deppy.add_node(increment)
 
@@ -82,7 +82,7 @@ This takes following parameters:
 - `loop`: Whether there should be looped on the output. Default is `False`.
 - `secret`: Whether the output should be masked. Default is `node.secret`.
 
-### 3. Const
+### 5. Const
 A constant is basically a node with a fixed output.
 Rather than creating a node directly, you can use the `deppy.add_const` method.
 
@@ -90,7 +90,7 @@ This takes following parameters:
 - `value`: The value of the constant.
 - `name`: The name of the constant. Default is a generated name.
 
-### 4. Secret
+### 6. Secret
 A secret is basically a node with a masked output.
 Rather than creating a node directly, you can use the `deppy.add_secret` method.
 
@@ -98,7 +98,7 @@ This takes following parameters:
 - `value`: The value of the secret.
 - `name`: The name of the secret. Default is a generated name.
 
-### 5. IgnoreData
+### 7. IgnoreResult
 
 A special class that can be used to ignore data.
-If a node receives an `IgnoreData` object, it will no further execute this branch of the graph.
+If a node receives an `IgnoreResult` object, it will not execute this branch of the graph any further.

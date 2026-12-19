@@ -10,14 +10,16 @@ It will handle context management properly and will follow optional execution se
 def blueprint_to_source(
     blueprint: Type[Blueprint],
     target_nodes: Optional[Iterable[Node]] = None,
-    exclude_for_storing: Optional[Iterable[Node]] = None
-) -> DltSource:
+    exclude_for_storing: Optional[Iterable[Node]] = None,
+    resource_kwargs: Optional[Dict[Node, Dict[str, Any]]] = None,
+) -> SourceFactory:
 ```
 
 ### **Parameters**
 - **`blueprint`**: The `Blueprint` class to be converted into a `dlt` source.
 - **`target_nodes`** (Optional): A list of nodes to be executed. If not provided, all nodes in the graph are executed.
 - **`exclude_for_storing`** (Optional): A list of nodes to exclude from storage in the `dlt` source.
+- **`resource_kwargs`** (Optional): Extra kwargs for the `dlt` resource of a specific node.
 
 Secret nodes are automatically excluded from storing.
 
@@ -61,17 +63,17 @@ class Example(Blueprint):
 
 source = blueprint_to_source(Example)
 
-pipeline = dlt.pipeline(pipeline_name="my_example", destination="duckdb", full_refresh=True)
+pipeline = dlt.pipeline(pipeline_name="my_example", destination="duckdb", dev_mode=True)
 pipeline.run(source())
 ```
 ---
 
 
-To pass extra kwargs for the resource for a specific node you can use the `extra_kwargs` parameter.
+To pass extra kwargs for the resource for a specific node you can use the `resource_kwargs` parameter.
 
 For example to define a primary key for a resource:
 ```python
 blueprint_to_source(SomeBlueprint, resource_kwargs={SomeBlueprint.item: {"primary_key": "id"}})
 ```
 
-For more extra kwargs check the `dlt` documentation.
+For all possible kwargs, check the `dlt` documentation.

@@ -1,20 +1,25 @@
+# Example: Scraping the Dog API for All Images
 
-# 🐶 Example: Scraping the Dog API for All Images
-
-This example demonstrates how to scrape the [Dog API](https://dog.ceo/dog-api/) for **all images of dogs**. We'll walk through the process step by step. 🐾
+This example demonstrates how to scrape the [Dog API](https://dog.ceo/dog-api/) for **all images of dogs**.
 
 ---
 
-## 📌 1. Accessing the Dog API
+## 1. Accessing the Dog API
 
 ```python
+import httpx
 from deppy.helpers.asyncclient import AsyncClient
 from deppy.helpers.wrappers.dkr import Dkr, StringDk
 
 
 class DogApi(AsyncClient):
     def __init__(self, base_url: str = "https://dog.ceo/api/") -> None:
-        super().__init__(base_url=base_url)
+        # At most 10 requests at once, because the API refuses too many
+        super().__init__(
+            base_url=base_url,
+            limits=httpx.Limits(max_connections=10),
+            timeout=30,
+        )
         self.dkr = Dkr()
 
         self.get_breeds = Dkr(
@@ -30,16 +35,16 @@ class DogApi(AsyncClient):
         )(self.get, "sub_breed_images")
 ```
 
-The `DogApi` class inherits from `AsyncClient` and provides the following methods:  
-- 🐾 **Get Breeds**: Fetches a list of all breeds.  
-- 📷 **Get Breed Images**: Retrieves images for a specific breed.  
-- 📸 **Get Sub-Breed Images**: Retrieves images for a specific sub-breed.  
+The `DogApi` class inherits from `AsyncClient` and provides the following methods:
+- **Get Breeds**: Fetches a list of all breeds.
+- **Get Breed Images**: Retrieves images for a specific breed.
+- **Get Sub-Breed Images**: Retrieves images for a specific sub-breed.
 
-These methods correspond 1-1 to the API documentation so this step should straightforward. ✅
+These methods correspond 1-1 to the API documentation.
 
 ---
 
-## 📌 2. Defining Our Deppy
+## 2. Defining Our Deppy
 
 ```python
 from api import DogApi
@@ -62,19 +67,19 @@ class DogDeppy(Blueprint):
     sub_breed_images = Output(sub_breed_images_request, extractor=lambda data: data["message"])
 ```
 
-### Explanation 📝
-- **Step 1**: Fetch the list of breeds and transform the data into tuples (breed, sub-breeds).  
-- **Step 2**: Create unique scopes for each breed using a loop.  
-- **Step 3**: Extract relevant data (e.g., breeds, sub-breeds).  
-- **Step 4**: Fetch images for breeds and sub-breeds.  
+### Explanation
+- **Step 1**: Fetch the list of breeds and transform the data into tuples (breed, sub-breeds).
+- **Step 2**: Create unique scopes for each breed using a loop.
+- **Step 3**: Extract relevant data (e.g., breeds, sub-breeds).
+- **Step 4**: Fetch images for breeds and sub-breeds.
 
-### Visual Representation 🌟
-The result flow looks like this:  
+### Visual Representation
+The result flow looks like this:
 ![Result Flow](images/img.png)
 
 ---
 
-## 📌 3. Running the Deppy and Querying the Results
+## 3. Running the Deppy and Querying the Results
 
 ```python
 from dog_deppy import DogDeppy
@@ -101,23 +106,11 @@ if __name__ == "__main__":
     asyncio.run(main())
 ```
 
-### Steps 🚀
-1. Initialize your `DogDeppy`.  
-2. Execute the blueprint and query results.  
-3. Combine images from breeds and sub-breeds.  
-4. Flatten the list to get all images in one place.  
+### Steps
+1. Initialize your `DogDeppy`.
+2. Execute the blueprint and query results.
+3. Combine images from breeds and sub-breeds.
+4. Flatten the list to get all images in one place.
 
-And voilà! 🎉 You've scraped all the dog images from the API! 🐕  
+The result is a list with all the dog images from the API:
 ![Scraped Images](images/img_1.png)
-
-### 🛠️ Let Deppy Do the Heavy Lifting
-The beauty of using Deppy lies in its simplicity. All we had to do was:
-
-1. Design our functions to interact with the Dog API.
-2. Link nodes in a logical flow to handle data processing.
-
-Deppy takes care of the rest:
-- It ensures optimal execution, automatically managing asynchronous calls and dependencies.
-- It handles all the complex orchestration of nodes, making sure everything runs efficiently.
-
-By abstracting away the hard stuff, Deppy allows us to focus on what matters—building clear and maintainable logic! 🚀

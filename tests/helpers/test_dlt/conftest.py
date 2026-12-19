@@ -9,9 +9,6 @@ from typing import Iterator
 import pytest
 from dlt.common.configuration.container import Container
 from dlt.common.configuration.specs import PluggableRunContext
-from dlt.common.configuration.specs.pluggable_run_context import (
-    SupportsRunContext,
-)
 from dlt.common.pipeline import PipelineContext
 from dlt.common.runtime.run_context import DOT_DLT, RunContext
 from dlt.common.storages import FileStorage
@@ -50,7 +47,7 @@ class MockableRunContext(RunContext):
     _data_dir: str
 
     @classmethod
-    def from_context(cls, ctx: SupportsRunContext) -> "MockableRunContext":
+    def from_context(cls, ctx: RunContext) -> "MockableRunContext":
         cls_ = cls(ctx.run_dir)
         cls_._name = ctx.name
         cls_._global_dir = ctx.global_dir

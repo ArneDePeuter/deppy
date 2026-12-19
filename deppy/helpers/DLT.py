@@ -4,7 +4,12 @@ import copy
 
 import dlt
 from dlt.common.configuration.specs import BaseConfiguration, configspec
-from dlt.extract.source import DltResource, SourceFactory
+from dlt.extract.resource import DltResource
+
+try:
+    from dlt.extract.reference import SourceFactory
+except ImportError:  # older versions of dlt
+    from dlt.extract.source import SourceFactory
 from dlt.common.configuration.resolve import resolve_configuration
 
 from deppy.blueprint import Node, Blueprint
@@ -111,32 +116,25 @@ def _create_extract_func(deppy: Blueprint, target_nodes: Iterable[Node]) -> Any:
     async_context = hasattr(deppy, "__aenter__") and hasattr(deppy, "__aexit__")
     sync_context = hasattr(deppy, "__enter__") and hasattr(deppy, "__exit__")
 
-    async def extract_async(
-        deppy_=deppy,
-        target_nodes_=target_nodes,
-        async_context_=async_context,
-        sync_context_=sync_context,
-    ):
-        if async_context_:
-            async with deppy_:
+    async def extract_async():
+        if async_context:
+            async with deppy:
                 if async_func:
-                    yield await deppy_.execute(*target_nodes_)
+                    yield await deppy.execute(*target_nodes)
                 else:
-                    yield deppy_.execute(*target_nodes_)
-        elif sync_context_:
+                    yield deppy.execute(*target_nodes)
+        elif sync_context:
             with deppy:
-                yield await deppy_.execute(*target_nodes_)
+                yield await deppy.execute(*target_nodes)
         else:
-            yield await deppy_.execute(*target_nodes_)
+            yield await deppy.execute(*target_nodes)
 
-    def extract_sync(
-        deppy_=deppy, target_nodes_=target_nodes, sync_context_=sync_context
-    ):
-        if sync_context_:
-            with deppy_:
-                yield deppy_.execute(*target_nodes_)
+    def extract_sync():
+        if sync_context:
+            with deppy:
+                yield deppy.execute(*target_nodes)
         else:
-            yield deppy_.execute(*target_nodes_)
+            yield deppy.execute(*target_nodes)
 
     return extract_async if (async_func or async_context) else extract_sync
 
